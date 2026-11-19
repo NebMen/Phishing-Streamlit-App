@@ -1,19 +1,24 @@
 # 🛡️ Phishing Website Detection System
 
-An end-to-end Machine Learning web application built with **Streamlit** and **Scikit-learn** that detects malicious phishing URLs in real time. Users can simply paste any link to instantly extract URL features and predict legitimacy, or upload a dataset to run batch predictions and view classification metrics.
+An end-to-end Machine Learning web application built with **Streamlit** and **Scikit-learn** that detects malicious phishing URLs in real time. Users can simply paste any link to instantly extract URL features, resolve live DNS, and predict legitimacy, or upload a dataset to run batch predictions and view comprehensive classification reports.
 
 ---
 
-## 🌟 Key Features
+## 🌟 Key Features & Metrics
 
-- **⚡ Real-time Single URL Inspector**: Paste any URL (`https://...`, `http://...`, or plain domain/path) to instantly parse lexical and structural features (character counts, directory path depth, file names, vowel counts, query parameters) without needing to manually generate dataset features.
-- **🌐 Optional Live Network Diagnostics**: Safely probe response time and resolved IP counts with built-in timeouts and graceful offline fallbacks.
-- **🤖 Multi-Model Ensemble**:
-  - **Decision Tree Classifier** (Best Performer: **99.6% Accuracy**)
-  - **Multi-Layer Perceptron (Neural Network)**
-  - **Logistic Regression**
-- **📊 Comprehensive Model Evaluation**: Interactive classification reports (Precision, Recall, F1-Score) and Confusion Matrices rendered directly in the web app.
-- **📁 Batch Dataset Upload**: Support for uploading CSV files containing pre-extracted feature sets for bulk predictions.
+### 🔗 1. Single URL Link Pasting (Real-Time Inspection)
+* **Risk Probability Meters**: Estimates phishing probability ($0\text{--}100\%$) across all three models via `predict_proba()`.
+* **Consensus Threat Banner**: Aggregates model votes to provide a clear verdict (Unanimous Phishing, Suspicious Link, Borderline, or Legitimate).
+* **Heuristic Red Flag Flags (Explainable AI)**: Automatically scans for deceptive URL traits (deep directory paths, excessive length, high vowel ratios, multiple subdomain dots, and suspicious parameters).
+* **Live DNS & Server Diagnostics**: Performs standard-library DNS IP resolution, server ping, and latency measurement in milliseconds.
+
+### 📁 2. Batch Dataset Upload & Evaluation
+* **Auto-Label Detection**:
+  * **Labeled Datasets**: Generates full **Classification Reports** (Accuracy, Precision, Recall, F1-Score) and interactive **Confusion Matrices** with breakdown of True Positives (caught phishing) vs. False Negatives (missed phishing). Includes a 1-click **Model Comparison Table**.
+  * **Unlabeled Datasets**: Performs bulk triage, reports the distribution (% flagged vs. cleared), and provides an annotated **Downloadable Results CSV**.
+
+### 📊 3. Global Model Benchmark
+* Dedicated tab running cached benchmarks across the full ~130,000 instance corpus ([Phishing_clean.csv](file:///C:/Users/nebiy/Documents/phishing streamlit/data/Phishing_clean.csv)).
 
 ---
 
@@ -24,11 +29,11 @@ phishing-detection/
 ├── assets/
 │   └── man_fishing.jpg             # Sidebar illustration mascot
 ├── data/
-│   ├── phishingtest2.csv           # Sample 1-row CSV for quick UI testing
+│   ├── phishingtest2.csv           # Sample test CSV for quick UI testing
 │   ├── Phishing_clean.csv          # Cleaned dataset (30 features, ~88k rows)
 │   └── Phishing_Dataset.csv        # Raw dataset with all 111 original features
 ├── models/
-│   ├── decision_tree_model.pkl     # Trained Decision Tree classifier
+│   ├── decision_tree_model.pkl     # Trained Decision Tree classifier (~99.6% accuracy)
 │   ├── log_reg_model.pkl           # Trained Logistic Regression model
 │   └── neural_network_model.pkl    # Trained MLP Neural Network model
 ├── notebooks/
@@ -97,13 +102,3 @@ streamlit run app.py
 | **Decision Tree** | **~99.6%** | Extremely fast, captures non-linear lexical feature thresholds (e.g. `directory_length`). |
 | **Logistic Regression** | **~92.8%** | Fast linear baseline. |
 | **Neural Network (MLP)** | **~90.1%** | Multi-layer perceptron capturing feature interactions. |
-
----
-
-## 🛠️ Built With
-
-- **Python 3.10+**
-- **[Streamlit](https://streamlit.io/)** — Interactive web interface
-- **[Scikit-learn](https://scikit-learn.org/)** — Model training & evaluation
-- **[Pandas](https://pandas.pydata.org/)** — Data manipulation & feature vectors
-- **[Requests](https://requests.readthedocs.io/)** — Network diagnostics

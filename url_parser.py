@@ -121,7 +121,6 @@ def extract_network_features(domain: str, fetch_live: bool = False):
 
   Falls back safely to 0s (matching the dataset preprocessing where missing
   values = 0).
-  Does NOT require any uninstalled external packages like whois or dnspython.
   """
   net = {
       'time_response': 0.0,
@@ -133,14 +132,22 @@ def extract_network_features(domain: str, fetch_live: bool = False):
       'qty_mx_servers': 0,
       'ttl_hostname': 0,
   }
+  diagnostics = {
+      'resolved_ips': [],
+      'is_reachable': False,
+      'latency_ms': None,
+  }
 
   if not fetch_live or not domain:
-    return net
+    return net, diagnostics
 
   # 1. Resolve IP addresses via Python standard library socket
   try:
     _, _, ips = socket.gethostbyname_ex(domain)
     net['qty_ip_resolved'] = len(ips)
+    diagnostics['resolved_ips'] = ips
+    if ips:
+      diagnostics['is_reachable'] = True
   except Exception:
     pass
 
@@ -152,6 +159,8 @@ def extract_network_features(domain: str, fetch_live: bool = False):
         headers={'User-Agent': 'Mozilla/5.0'},
     )
     net['time_response'] = round(res.elapsed.total_seconds(), 6)
+    diagnostics['latency_ms'] = round(res.elapsed.total_seconds() * 1000, 1)
+    diagnostics['is_reachable'] = True
   except Exception:
     try:
       res = requests.get(
@@ -160,10 +169,12 @@ def extract_network_features(domain: str, fetch_live: bool = False):
           headers={'User-Agent': 'Mozilla/5.0'},
       )
       net['time_response'] = round(res.elapsed.total_seconds(), 6)
+      diagnostics['latency_ms'] = round(res.elapsed.total_seconds() * 1000, 1)
+      diagnostics['is_reachable'] = True
     except Exception:
       net['time_response'] = 0.0
 
-  return net
+  return net, diagnostics
 
 
 def parse_url_to_dataframe(
@@ -174,16 +185,18 @@ def parse_url_to_dataframe(
   containing the exact 30 features ready for model prediction.
   """
   lex = extract_lexical_features(raw_url)
-  net = extract_network_features(lex['domain'], fetch_live=fetch_live)
+  net, _ = extract_network_features(lex['domain'], fetch_live=fetch_live)
 
   combined = {**lex['features'], **net}
   return pd.DataFrame([combined])[MODEL_COLUMNS]
 
 
 def parse_url_details(raw_url: str, fetch_live: bool = False):
-  """Returns both the DataFrame and human-readable extracted component info."""
+  """Returns the DataFrame, extracted component info, and diagnostic metrics."""
   lex = extract_lexical_features(raw_url)
-  net = extract_network_features(lex['domain'], fetch_live=fetch_live)
+  net, diagnostics = extract_network_features(
+      lex['domain'], fetch_live=fetch_live
+  )
 
   combined = {**lex['features'], **net}
   df = pd.DataFrame([combined])[MODEL_COLUMNS]
@@ -195,6 +208,16 @@ def parse_url_details(raw_url: str, fetch_live: bool = False):
       'Directory': lex['directory'] if lex['directory'] else '(none)',
       'File': lex['file'] if lex['file'] else '(none)',
       'Parameters': lex['params'] if lex['params'] else '(none)',
+      'Resolved IPs': (
+          ', '.join(diagnostics['resolved_ips'])
+          if diagnostics['resolved_ips']
+          else ('Lookup skipped' if not fetch_live else 'None / Unresolved')
+      ),
+      'Response Latency': (
+          f"{diagnostics['latency_ms']} ms"
+          if diagnostics['latency_ms'] is not None
+          else ('Lookup skipped' if not fetch_live else 'Unreachable / Timeout')
+      ),
   }
 
-  return df, components
+  return df, components, diagnostics
