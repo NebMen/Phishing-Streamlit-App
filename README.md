@@ -17,10 +17,6 @@ An end-to-end Machine Learning web application built with **Streamlit** and **Sc
   * **Labeled Datasets**: Generates full **Classification Reports** (Accuracy, Precision, Recall, F1-Score) and interactive **Confusion Matrices** with breakdown of True Positives (caught phishing) vs. False Negatives (missed phishing). Includes a 1-click **Model Comparison Table**.
   * **Unlabeled Datasets**: Performs bulk triage, reports the distribution (% flagged vs. cleared), and provides an annotated **Downloadable Results CSV**.
 
-### 📊 3. Global Model Benchmark
-* Dedicated tab running cached benchmarks across the full ~130,000 instance corpus ([Phishing_clean.csv](file:///C:/Users/nebiy/Documents/phishing streamlit/data/Phishing_clean.csv)).
-
----
 
 ## 📂 Project Structure
 
@@ -64,7 +60,7 @@ The trained models rely on **30 features** derived from the Vrbančič Phishing 
 
 ---
 
-## 🚀 Quickstart Guide
+## 🚀 Quickstart Guide (If you want to make your own or tweak it)
 
 ### 1. Clone the repository
 ```bash
