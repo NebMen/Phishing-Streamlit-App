@@ -1,3 +1,5 @@
+# [Try the project here!](https://huggingface.co/spaces/NebMen/phishing_web_app)
+
 # 🛡️ Phishing Website Detection System
 
 An end-to-end Machine Learning web application built with **Streamlit** and **Scikit-learn** that detects malicious phishing URLs in real time. Users can simply paste any link to instantly extract URL features, resolve live DNS, and predict legitimacy, or upload a dataset to run batch predictions and view comprehensive classification reports.
