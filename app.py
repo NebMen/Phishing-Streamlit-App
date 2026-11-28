@@ -71,7 +71,7 @@ if os.path.exists(image_path):
         st.sidebar.caption(f'Image could not be rendered: {img_err}')
 
 # Navigation tabs: Single URL Analysis vs. Batch CSV Dataset Upload
-tab_url, tab_csv, tab_benchmark = st.tabs(['🔗 Analyze Single URL', '📁 Batch CSV Dataset', '📊 Global Model Benchmark'])
+tab_url, tab_csv = st.tabs(['🔗 Analyze Single URL', '📁 Batch CSV Dataset']) # tab_benchmark, '📊 Global Model Benchmark' | may add in the future
 
 # -------------------------------------------------------------
 # TAB 1: Real-time URL Feature Parser & Prediction
@@ -312,43 +312,43 @@ with tab_csv:
                     mime='text/csv'
                 )
 
-# -------------------------------------------------------------
-# TAB 3: Global Model Benchmark on Full Training Corpus
-# -------------------------------------------------------------
-with tab_benchmark:
-    st.subheader('Model Benchmark on Complete Dataset (Phishing_clean.csv)')
-    st.write('Review overall model validation benchmarks across the full ~130,000 instance corpus.')
+# # -------------------------------------------------------------
+# # TAB 3: Global Model Benchmark on Full Training Corpus
+# # -------------------------------------------------------------
+# with tab_benchmark:
+#     st.subheader('Model Benchmark on Complete Dataset (Phishing_clean.csv)')
+#     st.write('Review overall model validation benchmarks across the full ~130,000 instance corpus.')
 
-    eval_csv_path = resolve_path('data/Phishing_clean.csv', 'Phishing_clean.csv')
+#     eval_csv_path = resolve_path('data/Phishing_clean.csv', 'Phishing_clean.csv')
 
-    @st.cache_data
-    def load_benchmark_data(path):
-        df_bench = pd.read_csv(path)
-        y = df_bench['label']
-        X = df_bench.drop(columns=['label'])
-        return X, y
+#     @st.cache_data
+#     def load_benchmark_data(path):
+#         df_bench = pd.read_csv(path)
+#         y = df_bench['label']
+#         X = df_bench.drop(columns=['label'])
+#         return X, y
 
-    if os.path.exists(eval_csv_path):
-        if st.button('🚀 Run Benchmark Evaluation'):
-            with st.spinner('Calculating benchmark metrics across corpus...'):
-                X_bench, y_bench = load_benchmark_data(eval_csv_path)
+#     if os.path.exists(eval_csv_path):
+#         if st.button('🚀 Run Benchmark Evaluation'):
+#             with st.spinner('Calculating benchmark metrics across corpus...'):
+#                 X_bench, y_bench = load_benchmark_data(eval_csv_path)
                 
-                benchmarks = []
-                for name, m in [('Decision Tree', model_dt), ('Neural Network (MLP)', model_nn), ('Logistic Regression', model_lr)]:
-                    preds = m.predict(X_bench)
-                    benchmarks.append({
-                        'Model': name,
-                        'Accuracy': f'{accuracy_score(y_bench, preds)*100:.2f}%',
-                        'Precision': f'{precision_score(y_bench, preds, zero_division=0)*100:.2f}%',
-                        'Recall': f'{recall_score(y_bench, preds, zero_division=0)*100:.2f}%',
-                        'F1-Score': f'{f1_score(y_bench, preds, zero_division=0)*100:.2f}%'
-                    })
+#                 benchmarks = []
+#                 for name, m in [('Decision Tree', model_dt), ('Neural Network (MLP)', model_nn), ('Logistic Regression', model_lr)]:
+#                     preds = m.predict(X_bench)
+#                     benchmarks.append({
+#                         'Model': name,
+#                         'Accuracy': f'{accuracy_score(y_bench, preds)*100:.2f}%',
+#                         'Precision': f'{precision_score(y_bench, preds, zero_division=0)*100:.2f}%',
+#                         'Recall': f'{recall_score(y_bench, preds, zero_division=0)*100:.2f}%',
+#                         'F1-Score': f'{f1_score(y_bench, preds, zero_division=0)*100:.2f}%'
+#                     })
                 
-                st.write('### Benchmark Comparison:')
-                st.table(pd.DataFrame(benchmarks))
+#                 st.write('### Benchmark Comparison:')
+#                 st.table(pd.DataFrame(benchmarks))
                 
-                st.write('#### Decision Tree Classification Report:')
-                dt_preds = model_dt.predict(X_bench)
-                st.dataframe(pd.DataFrame(classification_report(y_bench, dt_preds, output_dict=True)).transpose())
-    else:
-        st.warning(f'Benchmark dataset not found at {eval_csv_path}.')
+#                 st.write('#### Decision Tree Classification Report:')
+#                 dt_preds = model_dt.predict(X_bench)
+#                 st.dataframe(pd.DataFrame(classification_report(y_bench, dt_preds, output_dict=True)).transpose())
+#     else:
+#         st.warning(f'Benchmark dataset not found at {eval_csv_path}.')
